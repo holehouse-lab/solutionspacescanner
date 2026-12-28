@@ -9,7 +9,7 @@ import os
 
 # release date reported by `sss --version` and in the sss banner. Update this
 # when cutting a new release.
-release_date = "February 2021"
+release_date = "December 2026"
 
 
 def _resolve_version() -> str:

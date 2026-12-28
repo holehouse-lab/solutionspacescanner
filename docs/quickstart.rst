@@ -21,7 +21,7 @@ The general pattern is always the same: pass the parameter file to start from (`
 which prints::
 
     ------------------------------------------------
-      SolutionSpaceScanner (sss) version [0.1.4] (February 2021)
+      SolutionSpaceScanner (sss) version [0.2.0] (December 2026)
     ------------------------------------------------
     Using FOS offset mode. Each residue will have an offset of 1.00000 applied
     Updating residue ALA from 1.9 to 2.90000
