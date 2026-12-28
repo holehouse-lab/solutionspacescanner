@@ -103,3 +103,9 @@ ENV/
 
 # mypy
 .mypy_cache/
+
+# ruff
+.ruff_cache/
+
+# written by versioningit at build/install time
+src/solutionspacescanner/_version.py

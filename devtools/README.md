@@ -8,12 +8,7 @@ conda installation, and other development tools not directly related to the codi
 
 ### Continuous Integration
 
-You should test your code, but do not feel compelled to use these specific programs. You also may not need Unix and 
-Windows testing if you only plan to deploy on specific platforms. These are just to help you get started
-
-* `travis-ci`: Linux and OSX based testing through [Travis-CI](https://about.travis-ci.com/) 
-  * `before_install.sh`: Pip/Miniconda pre-package installation script for Travis 
-* `appveyor`: Windows based testing through [AppVeyor](https://www.appveyor.com/) (there are no files directly related to this)
+Continuous integration runs through [GitHub Actions](https://docs.github.com/en/actions) and is defined in `.github/workflows/tests.yml` at the root of the repository. It installs the package with pip and runs the tests on Linux, macOS and Windows, and builds the docs. Nothing in this directory is needed for that.
 
 ### Conda Environment:
 

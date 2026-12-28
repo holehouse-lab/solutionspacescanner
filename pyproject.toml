@@ -1,0 +1,155 @@
+[build-system]
+# setuptools>=77 is required for the PEP 639 SPDX `license` string and
+# `license-files` keys used below.
+requires = ["setuptools>=77", "versioningit>=2.0"]
+build-backend = "setuptools.build_meta"
+
+
+# define project info
+[project]
+name = "solutionspacescanner"
+dynamic = ["version"]
+description = "Generate ABSINTH parameter files for solution space scanning simulations"
+authors = [
+    {name = "Alex Holehouse", email = "alex.holehouse@wustl.edu"},
+    {name = "Shahar Sukenik"},
+]
+license = "LGPL-3.0-only"
+license-files = ["LICENSE"]
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = [
+    "ABSINTH",
+    "CAMPARI",
+    "implicit solvent",
+    "solution space scanning",
+    "intrinsically disordered proteins",
+    "biophysics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+# sss only uses the standard library
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7",
+    "pytest-cov",
+]
+docs = [
+    "sphinx>=7",
+    "sphinx_rtd_theme",
+    "myst-parser",
+    "versioningit>=2.0",
+]
+
+# command-line tools
+[project.scripts]
+sss = "solutionspacescanner.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/holehouse-lab/solutionspacescanner"
+Documentation = "https://solutionspacescanner.readthedocs.io/"
+Repository = "https://github.com/holehouse-lab/solutionspacescanner"
+"Bug Tracker" = "https://github.com/holehouse-lab/solutionspacescanner/issues"
+Changelog = "https://github.com/holehouse-lab/solutionspacescanner/blob/master/changelog.md"
+
+
+[tool.setuptools]
+zip-safe = false
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["solutionspacescanner", "solutionspacescanner.*"]
+# pimms/ is untracked work in progress (it doesn't import yet), so it's kept
+# out of the build. Remove this exclude (and the matching prune in MANIFEST.in
+# and the ruff/mypy excludes below) once it's ready to ship.
+exclude = ["solutionspacescanner.pimms", "solutionspacescanner.pimms.*"]
+
+[tool.setuptools.package-data]
+solutionspacescanner = [
+    "py.typed",
+    "data/*.mtfe",
+    "data/*.prm",
+    "data/*.dat",
+    "data/test_data/*.mtfe",
+    "data/test_data/*.prm",
+]
+
+
+[tool.versioningit]
+default-version = "0+unknown"
+
+[tool.versioningit.format]
+distance = "{base_version}+{distance}.{vcs}{rev}"
+dirty = "{base_version}+{distance}.{vcs}{rev}.dirty"
+distance-dirty = "{base_version}+{distance}.{vcs}{rev}.dirty"
+
+[tool.versioningit.vcs]
+method = "git"
+match = ["*"]
+default-tag = "0.0.0"
+
+[tool.versioningit.write]
+file = "src/solutionspacescanner/_version.py"
+
+
+[tool.pytest.ini_options]
+testpaths = ["src/solutionspacescanner/tests"]
+
+
+[tool.coverage.run]
+omit = [
+    "*/tests/*",
+    "*/_version.py",
+    # untracked work in progress - see the note in [tool.setuptools.packages.find]
+    "*/pimms/*",
+]
+
+
+[tool.ruff]
+line-length = 119
+extend-exclude = ["src/solutionspacescanner/pimms"]
+
+[tool.ruff.lint.per-file-ignores]
+# the original test modules import modules they never use (sys, random) and
+# bind a value inside pytest.raises; leave them be rather than editing the
+# tests themselves
+"src/solutionspacescanner/tests/conftest.py" = ["F401"]
+"src/solutionspacescanner/tests/test_fos_calcs.py" = ["F401"]
+"src/solutionspacescanner/tests/test_his_complexity.py" = ["F401", "F841"]
+"src/solutionspacescanner/tests/test_io_functions.py" = ["F401"]
+"src/solutionspacescanner/tests/test_solutionspacescanner.py" = ["F401"]
+
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src/solutionspacescanner"]
+exclude = ["src/solutionspacescanner/pimms/", "src/solutionspacescanner/tests/"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+# the command-line module is new, so hold it to mypy's strict standard
+[[tool.mypy.overrides]]
+module = ["solutionspacescanner.cli", "solutionspacescanner.solutionspacescanner"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+disallow_any_generics = true
+check_untyped_defs = true
+no_implicit_reexport = true
+warn_return_any = true
+strict_equality = true

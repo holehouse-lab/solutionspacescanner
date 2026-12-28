@@ -1,0 +1,31 @@
+#!/usr/bin/env python
+"""
+sss.py is the executable script that provides a command-line tool for performing 
+
+"""
+
+import os
+import numpy as np
+import argparse
+
+# import local configuration files
+from solutionspacescanner import sss_pimms
+
+
+
+############################################################################################
+if __name__=="__main__":
+
+    parser = argparse.ArgumentParser()
+    
+    parser.add_argument("-f", help="Input parameter file (requires an ABSINTH parameter file)") 
+    parser.add_argument("-r", help="Residue string (format ALA_CYS_ASP_GLU etc.") 
+    parser.add_argument("--fos_offset", help="Offset free energy of solvation being applied to each residue") 
+    parser.add_argument("--fos_value",  help="Absolute value of the free energy of solvation being applied to each residue") 
+    parser.add_argument("--fos_percentage",  help="A percentage as defined as phi (between -100 and +100) value. If set MUST also provide a sequence")     
+    parser.add_argument("--sequence",  help="Protein sequence used to calculate Phi ")     
+    parser.add_argument("-o", help="Output filename") 
+    parser.add_argument("--proline-pep", help="If included, proline backbone is altered like the peptide backbone (default off)", action='store_true')
+    parser.add_argument("--mtfe_file", help="MTFE file that contains a mapping of residue to MTFE and a scaling factor")
+    parser.add_argument("--version", help="Print the current version string",action='store_true')
+    

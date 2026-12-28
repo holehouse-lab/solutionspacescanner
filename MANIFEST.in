@@ -1,6 +1,13 @@
 include LICENSE
 include MANIFEST.in
-include versioneer.py
+include changelog.md
 
-graft solutionspacescanner
-global-exclude *.py[cod] __pycache__ *.so
+# everything under src/solutionspacescanner/ is included (this is how the
+# parameter and MTFE data files end up in the sdist and wheel)
+graft src/solutionspacescanner
+
+# untracked work in progress - see the note in pyproject.toml
+prune src/solutionspacescanner/pimms
+
+# avoids tmp files (including editor backups) being packaged
+global-exclude *.py[cod] __pycache__ *.so *~ .DS_Store

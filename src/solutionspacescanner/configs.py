@@ -9,10 +9,28 @@
 ## This includes validation info, standard ABSINTH free energy of solvation
 ##
 
+from collections.abc import Iterable
+
 AAs = ['A','C','D','E','F','G','H','I','K','L','M','N','P','Q','R','S','T','V','W','Y']
 
 # spacer for writing ABSINTH parameter files
 SPACER_1 = '              '
+
+# number of decimal places used when writing updated FOS values (kcal/mol) into an
+# ABSINTH parameter file. MTFE values are given to 0.01 cal/mol and multiplied by an
+# integer SCALAR, so the resulting offsets need 5 decimal places in kcal/mol to be
+# written exactly. Percentage-mode offsets move in steps of 0.005 kcal/mol (see
+# W_SOLV_MAX_OFFSET_RESOLUTION below), which 5 decimal places also preserves. CAMPARI
+# reads these values with free-format input, so the extra precision is fine.
+FOS_DECIMAL_PLACES = 5
+
+# step size (kcal/mol) of the grid of offsets searched over in percentage mode
+# (--fos_percentage). The offset that gets closest to the requested phi is chosen
+# from the offsets 0, +/-0.005, +/-0.010, ...
+W_SOLV_MAX_OFFSET_RESOLUTION = 0.005
+
+# MTFE files are written in cal/mol/residue while ABSINTH uses kcal/mol
+CAL_PER_KCAL = 1000.0
 
 THREELETTER_TO_SOLAVTION_GROUP = {'ALA':'ALA',
                                   'CYS':'CYS',
@@ -111,18 +129,62 @@ SASA_MAX['VAL'] = [1.431178131103515625e+02, 6.172962188720703125e+01]   # V VAL
 SASA_MAX['TRP'] = [2.545694122314453125e+02, 6.430991363525390625e+01]   # W TRP
 SASA_MAX['TYR'] = [2.225183105468750000e+02, 7.186695098876953125e+01]   # Y TYR
 
-def listsetsort(x):
-    x = list(x)
-    x = set(x)
-    x = list(x)
-    x.sort()
-    return x
+def listsetsort(x: Iterable[str]) -> list[str]:
+    """
+    Return the unique elements of an iterable as a sorted list.
 
-def get_valid_solgroups():
+    Parameters
+    ----------
+    x : iterable of str
+        Elements to de-duplicate and sort.
+
+    Returns
+    -------
+    list of str
+        Sorted list of the unique elements of ``x``.
+
+    """
+    return sorted(set(x))
+
+def get_valid_solgroups() -> list[str]:
+    """
+    Return the sorted list of every solvation group sss can change (the values
+    of ``THREELETTER_TO_SOLAVTION_GROUP``).
+
+    Returns
+    -------
+    list of str
+        Sorted, non-redundant list of solvation group names.
+
+    """
     return listsetsort(THREELETTER_TO_SOLAVTION_GROUP.values())
 
-def get_valid_three_letter_residues():
+def get_valid_three_letter_residues() -> list[str]:
+    """
+    Return the sorted list of residue names that can be used in a residue
+    string (the keys of ``THREELETTER_TO_SOLAVTION_GROUP``). Note GLY isn't
+    one of them - the backbone is changed with PEP-BB instead.
+
+    Returns
+    -------
+    list of str
+        Sorted, non-redundant list of residue names.
+
+    """
     return listsetsort(THREELETTER_TO_SOLAVTION_GROUP.keys())
 
-def get_valid_one_letter_residues():
-    return listsetsort(ONELETTER_TO_SOLAVTION_GROUP.keys())
+def get_valid_one_letter_residues() -> list[str]:
+    """
+    Return the sorted list of one-letter amino acid codes that map directly
+    onto a sidechain solvation group.
+
+    Note glycine (G) isn't in this list because it has no sidechain solvation
+    group - its backbone is counted as PEP_BB instead.
+
+    Returns
+    -------
+    list of str
+        Sorted, non-redundant list of one-letter amino acid codes.
+
+    """
+    return listsetsort(ONELETTER_TO_SOLVATION_GROUP.keys())
